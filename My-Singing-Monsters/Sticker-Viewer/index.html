@@ -6,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MSM Sticker Viewer</title>
-    <link rel="stylesheet" href="https://sonomania.forgeheart.org/My-Singing-Monsters/fonts/%40font-face.css">
+    <link rel="stylesheet" href="https://sonomania.forgeheart.org/My-Singing-Monsters/fonts/@font-face.css">
 
     <style>
         * { text-align: center; }
@@ -67,9 +67,7 @@
             z-index: 999;
         }
 
-        .sticker-card.animate {
-            animation: flip 1s ease;
-        }
+        .sticker-card.animate { animation: flip 1s ease; }
 
         @keyframes flip {
             0% { transform: rotateY(0deg) rotate(0deg); }
@@ -103,9 +101,16 @@
 
         #page-setter { width: 55px; }
 
-        #les-options { position: fixed; top: 0; right: 0; z-index: 999; }
+        #les-options, #les-informations {
+            position: fixed;
+            top: 0;
+            z-index: 999;
+        }
 
-        #options-menu {
+        #les-options { right: 0; }
+        #les-informations { left: 0; }
+
+        #options-menu, #info-menu {
             position: fixed;
             top: 50%;
             left: 50%;
@@ -123,7 +128,7 @@
             box-shadow: inset 0 0 3px white;
         }
 
-        #options-menu[hidden] { display: none; }
+        #options-menu[hidden], #info-menu[hidden] { display: none; }
 
         button, input {
             width: fit-content;
@@ -138,7 +143,7 @@
             border-radius: 100%;
         }
 
-        #options-button {
+        #options-button, #info-button {
             font-size: 64px;
             background: none;
             border: none;
@@ -156,6 +161,16 @@
     <main>
         <div id="shadow-overlay"></div>
         <div id="gallery"></div>
+
+        <div id="les-informations">
+            <button id="info-button">ⓘ</button>
+            <div id="info-menu" hidden>
+                <h2>My Singing Monsters Sticker Viewer</h2>
+                <p>Total stickers: 510</p>
+                <br>
+                <p>This website is not affiliated with Big Blue Bubble, Inc.</p>
+            </div>
+        </div>
 
         <div id="les-options">
             <button id="options-button">⚙</button>
@@ -176,12 +191,13 @@
     <script>
         const gallery = document.getElementById("gallery"), total_stickers = 510, STORAGE_KEY = "msm_cards_per_page";
         const saved = Number(localStorage.getItem(STORAGE_KEY));
-        let cards_per_page = Number.isInteger(saved) && saved >= 1 && saved <= total_stickers ? saved : 15, page_index = 1;
+        let cards_per_page = Number.isInteger(saved) && saved >= 1 && saved <= total_stickers ? saved : 20, page_index = 1;
 
         const previous_button = document.getElementById("previous-page"), next_button = document.getElementById("next-page");
         const page_setter = document.getElementById("page-setter"), options_button = document.getElementById("options-button");
         const options_menu = document.getElementById("options-menu"), cards_per_page_input = document.getElementById("cards-per-page");
         const apply_options_button = document.getElementById("apply-options");
+        const info_button = document.getElementById("info-button"), info_menu = document.getElementById("info-menu");
 
         const getTotalPages = () => Math.ceil(total_stickers / cards_per_page);
 
@@ -227,6 +243,7 @@
         });
 
         options_button.addEventListener("click", () => options_menu.hidden = !options_menu.hidden);
+        info_button.addEventListener("click", () => info_menu.hidden = !info_menu.hidden);
 
         apply_options_button.addEventListener("click", () => {
             const value = Number(cards_per_page_input.value);
