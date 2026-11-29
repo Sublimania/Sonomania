@@ -1,273 +1,745 @@
-
 <!DOCTYPE html>
+
 <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>MSM Sticker Viewer</title>
+        <link rel="stylesheet" href="https://sonomania.forgeheart.org/My-Singing-Monsters/fonts/@font-face.css">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MSM Sticker Viewer</title>
-    <link rel="stylesheet" href="https://sonomania.forgeheart.org/My-Singing-Monsters/fonts/@font-face.css">
+        <style>
+            * { text-align: center; }
 
-    <style>
-        * { text-align: center; }
-
-        h1, h2, h3, h4, h5, h6, label { font-family: "CooperFiveOpti"; }
-        p, button, input, span { font-family: "OpenDyslexic"; }
-        small {font-family: "WallowHmk";}
-
-        body { margin: 0; min-height: 100dvh; }
-
-        main {
-            grid-area: main;
-            min-width: 0;
-            min-height: 100dvh;
-            box-sizing: border-box;
-            background: url("calendar_bg.avif") center / cover no-repeat fixed;
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-        }
-
-        #gallery {
-            display: grid;
-            align-items: center;
-            justify-content: center;
-            width: 90%;
-            max-width: 1920px;
-            margin: 24px;
-            grid-template-columns: repeat(auto-fill, 196px);
-            gap: 15px;
-        }
-
-        img {
-            width: 196px;
-            aspect-ratio: 196 / 256;
-            object-fit: cover;
-            mask: url("cards/shape.png") center / cover no-repeat;
-        }
-
-        @media (max-width: 500px) {
-            #gallery { margin: 12px; grid-template-columns: repeat(auto-fill, 98px); gap: 7.5px; }
-            img { width: 98px; }
-        }
-
-        @media (max-width: 349px) {
-            #gallery { margin: 6px; grid-template-columns: repeat(auto-fill, 65px); gap: 3.75px; }
-            img { width: 65px; }
-        }
-
-        .sticker-card {
-            filter: drop-shadow(0 0 4px black);
-            transition: 0.15s;
-            z-index: 99;
-            cursor: pointer;
-        }
-
-        .sticker-card:hover {
-            transform: translateY(-12px) scale(1.11) rotate3d(3, 0, 1, -12deg);
-            filter: drop-shadow(0 0 8px rgba(0, 0, 0, 0.75));
-            z-index: 999;
-        }
-
-        .sticker-card.animate { animation: flip 1s ease; }
-
-        @keyframes flip {
-            0% { transform: rotateY(0deg) rotate(0deg); }
-            70% { transform: rotateY(360deg) rotate(-360deg); }
-            100% { transform: translateY(-12px) scale(1.11) rotate3d(3, 0, 1, -12deg); }
-        }
-
-        #shadow-overlay {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100dvh;
-            box-shadow: inset 0 0 9px black, 0 0 4.5px black;
-            pointer-events: none;
-        }
-
-        #le-navigateur {
-            position: fixed;
-            bottom: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            width: 100%;
-            min-height: 80px;
-            box-sizing: border-box;
-            padding: 25px;
-            background: linear-gradient(to bottom, transparent, black);
-            z-index: 999;
-        }
-
-        #page-setter { width: 55px; }
-
-        #les-options, #les-informations {
-            position: fixed;
-            top: 0;
-            z-index: 999;
-        }
-
-        #les-options { right: 0; }
-        #les-informations { left: 0; }
-
-        #options-menu, #info-menu {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            padding: 15px;
-            background: rgba(82, 187, 235, 0.85);
-            color: white;
-            border-radius: 5px;
-            border: 2px solid white;
-            box-shadow: inset 0 0 3px white;
-            margin: 0;
-        }
-
-        #info-menu { min-width: 310px; }
-
-        #options-menu[hidden], #info-menu[hidden] { display: none; }
-
-        button, input {
-            width: fit-content;
-            padding: 6px;
-            font-size: 24px;
-            color: white;
-            cursor: pointer;
-            background: rgba(41, 173, 227, 0.425);
-            border: 2px solid white;
-            border-left-style: ridge;
-            border-right-style: groove;
-            border-radius: 100%;
-        }
-
-        #options-button, #info-button {
-            font-size: 64px;
-            background: none;
-            border: none;
-            color: black;
-            text-shadow: -1px -1px white, 1px 1px white, 1px -1px white, -1px 1px white;
-        }
-
-        input[type="number"] { appearance: textfield; }
-        input[type="number"]::-webkit-inner-spin-button,
-        input[type="number"]::-webkit-outer-spin-button { appearance: none; }
-    </style>
-</head>
-
-<body>
-    <main>
-        <div id="shadow-overlay"></div>
-        <div id="gallery"></div>
-
-        <div id="les-informations">
-            <button id="info-button">ⓘ</button>
-            <div id="info-menu" hidden>
-                <h2>My Singing Monsters Sticker Viewer</h2>
-                <p>Total stickers: 510</p>
-                <small>To save or open image:</small>
-                <small>On PC - Right click<br>On phone - Tap and hold</small>
-                <br>
-                <p>This website is not affiliated with Big Blue Bubble, Inc.</p>
-            </div>
-        </div>
-
-        <div id="les-options">
-            <button id="options-button">⚙</button>
-            <div id="options-menu" hidden>
-                <label for="cards-per-page">Cards per page</label>
-                <input type="number" id="cards-per-page" min="1" max="510" value="15">
-                <button id="apply-options">Apply</button>
-            </div>
-        </div>
-
-        <div id="le-navigateur">
-            <button id="previous-page">Back</button>
-            <input type="number" id="page-setter" min="1" value="1">
-            <button id="next-page">Next</button>
-        </div>
-    </main>
-
-    <script>
-        const gallery = document.getElementById("gallery"), total_stickers = 510, STORAGE_KEY = "msm_cards_per_page";
-        const saved = Number(localStorage.getItem(STORAGE_KEY));
-        let cards_per_page = Number.isInteger(saved) && saved >= 1 && saved <= total_stickers ? saved : 20, page_index = 1;
-
-        const previous_button = document.getElementById("previous-page"), next_button = document.getElementById("next-page");
-        const page_setter = document.getElementById("page-setter"), options_button = document.getElementById("options-button");
-        const options_menu = document.getElementById("options-menu"), cards_per_page_input = document.getElementById("cards-per-page");
-        const apply_options_button = document.getElementById("apply-options");
-        const info_button = document.getElementById("info-button"), info_menu = document.getElementById("info-menu");
-
-        const getTotalPages = () => Math.ceil(total_stickers / cards_per_page);
-
-        function loadGallery(page) {
-            gallery.replaceChildren();
-
-            for (let i = (page - 1) * cards_per_page + 1; i <= Math.min(page * cards_per_page, total_stickers); i++) {
-                const div = document.createElement("div"), img = document.createElement("img");
-                div.className = "sticker-card";
-                img.src = `cards/${i}.png`;
-                img.alt = `Image ${i}`;
-                img.loading = "lazy";
-                div.appendChild(img);
-                div.addEventListener("click", () => {
-                    if (div.classList.contains("animate")) return;
-                    div.classList.add("animate");
-                });
-                div.addEventListener("animationend", () => div.classList.remove("animate"));
-                gallery.appendChild(div);
+            body {
+                margin: 0;
+                min-height: 100dvh;
             }
 
-            page_index = page;
-            page_setter.value = page;
-            page_setter.max = getTotalPages();
-            previous_button.disabled = page === 1;
-            next_button.disabled = page === getTotalPages();
-        }
+            h1, h2, h3, h4, h5, h6, label { font-family: "CooperFiveOpti"; }
 
-        function changePage(page) {
-            if (!Number.isInteger(page)) return page_setter.value = page_index;
-            loadGallery(Math.max(1, Math.min(page, getTotalPages())));
-        }
+            p, button, input, span { font-family: "OpenDyslexic"; }
 
-        previous_button.addEventListener("click", () => changePage(page_index - 1));
-        next_button.addEventListener("click", () => changePage(page_index + 1));
-        page_setter.addEventListener("change", () => changePage(Number(page_setter.value)));
+            small { font-family: "WallowHmk"; }
 
-        page_setter.addEventListener("keydown", event => {
-            if (event.key === "Enter") {
+            button, input {
+                width: fit-content;
+                padding: 6px;
+                font-size: 24px;
+                color: white;
+                cursor: pointer;
+                background: rgba(41, 173, 227, 0.425);
+                border: 2px solid white;
+                border-left-style: ridge;
+                border-right-style: groove;
+                border-radius: 100%;
+            }
+
+            input[type="number"] { appearance: textfield; }
+
+            input[type="number"]::-webkit-inner-spin-button,
+            input[type="number"]::-webkit-outer-spin-button { appearance: none; }
+
+            main {
+                min-height: 100dvh;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                padding-bottom: 100px;
+                background:
+                    linear-gradient(rgba(16, 20, 24, 0.46), rgba(16, 20, 24, 0.14)),
+                    url("calendar_bg.avif") center / cover fixed;
+            }
+
+            #my-singing-monsters-logo {
+                display: block;
+                width: clamp(200px, 50dvw, 600px);
+                height: auto;
+                margin: 0 auto;
+                filter:
+                    drop-shadow(0 -1px 1px white)
+                    drop-shadow(0 -1px 2px white)
+                    drop-shadow(0 -1px 4px white);
+            }
+
+            #header h1 { font-size: 32px; }
+
+            fancy-title {
+                display: block;
+                gap: 0;
+                margin: 0;
+                background: linear-gradient(to right, transparent, rgb(255, 255, 255, .25) 50%, transparent);
+                margin: 0;
+                color: black;
+                text-shadow: -1px -1px 3px white, 1px 1px 3px white;
+            }
+
+            hr {
+                width: 90dvw;
+                height: 2px;
+                margin: 0;
+                border: none;
+                background: linear-gradient(to right, transparent, white 50%, transparent);
+            }
+
+            #gallery {
+                width: 90%;
+                max-width: 1600px;
+                margin: 45px auto;
+                display: grid;
+                grid-template-columns: repeat(auto-fill, 196px);
+                justify-content: center;
+                align-items: center;
+                gap: 28px;
+            }
+
+            .sticker-card {
+                z-index: 99;
+                cursor: pointer;
+                filter: drop-shadow(0 0 4px black);
+                transition: 0.15s;
+            }
+
+            .sticker-card:hover {
+                z-index: 999;
+                transform: translateY(-12px) scale(1.11) rotate3d(3, 0, 1, -12deg);
+                filter: drop-shadow(0 0 8px rgba(0, 0, 0, 0.75));
+            }
+
+            .sticker-card img {
+                width: 196px;
+                aspect-ratio: 196 / 256;
+                object-fit: cover;
+                mask: url("cards/shape.png") center / cover no-repeat;
+            }
+
+            #image-viewer[hidden],
+            #options-menu[hidden],
+            #info-menu[hidden] { display: none; }
+
+            #info-menu hr { width: 90%; }
+
+            #image-viewer {
+                position: fixed;
+                inset: 0;
+                z-index: 2000;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: rgba(0, 0, 0, 0.85);
+                backdrop-filter: blur(5px);
+            }
+
+            #viewer-image {
+                position: fixed;
+                display: block;
+                object-fit: contain;
+                mask: url("cards/shape.png") center / 100% 100% no-repeat;
+                transform-style: preserve-3d;
+                cursor: auto;
+                user-select: auto;
+                -webkit-user-select: auto;
+                -webkit-touch-callout: default;
+            }
+
+            #viewer-close {
+                position: fixed;
+                top: 15px;
+                right: 20px;
+                z-index: 2002;
+                font-family: Arial, sans-serif;
+                font-size: 36px;
+                color: white;
+                background: transparent;
+                border: none;
+                cursor: pointer;
+                text-shadow: 0 0 5px black;
+            }
+
+            #viewer-previous,
+            #viewer-next {
+                position: fixed;
+                top: 50%;
+                z-index: 2002;
+                transform: translateY(-50%);
+                padding: 12px;
+                font-size: clamp(20px, 3vw, 36px);
+                color: white;
+                background: rgba(41, 173, 227, 0.425);
+                border: 2px solid white;
+                border-radius: 5px;
+                text-shadow: 0 0 5px black;
+            }
+
+            #viewer-previous { left: 15px; }
+
+            #viewer-next { right: 15px; }
+
+            #viewer-previous:disabled,
+            #viewer-next:disabled {
+                opacity: 0.3;
+                cursor: default;
+            }
+
+            #shadow-overlay {
+                position: fixed;
+                inset: 0;
+                width: 100%;
+                height: 100dvh;
+                box-shadow: inset 0 0 9px black, 0 0 4.5px black;
+                pointer-events: none;
+            }
+
+            #le-navigateur {
+                position: fixed;
+                bottom: 0;
+                z-index: 999;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                width: 100%;
+                min-height: 80px;
+                box-sizing: border-box;
+                padding: 25px;
+                background: linear-gradient(to bottom, transparent, black);
+            }
+
+            #page-setter { width: 55px; }
+
+            #les-options,
+            #les-informations {
+                position: fixed;
+                top: clamp(2px, 1vw, 12px);
+                z-index: 999;
+            }
+
+            #les-options { right: clamp(2px, 1vw, 12px); }
+
+            #les-informations { left: clamp(2px, 1vw, 12px); }
+
+            #options-button,
+            #info-button {
+                padding: clamp(4px, 1vw, 10px);
+                font-size: clamp(28px, 5vw, 64px);
+                color: black;
+                background: none;
+                border: none;
+                text-shadow: -1px -1px white, 1px 1px white, 1px -1px white, -1px 1px white;
+            }
+
+            #options-menu,
+            #info-menu {
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                margin: 0;
+                padding: 15px;
+                color: white;
+                background: rgba(82, 187, 235, 0.85);
+                border: 2px solid white;
+                border-radius: 5px;
+                box-shadow: inset 0 0 3px white;
+            }
+
+            #info-menu { min-width: 310px; }
+
+            @media (max-width: 500px) {
+                #gallery {
+                    margin: 12px;
+                    grid-template-columns: repeat(auto-fill, 98px);
+                    gap: 7.5px;
+                }
+
+                .sticker-card img { width: 98px; }
+
+                #viewer-previous,
+                #viewer-next {
+                    left: 50%;
+                    right: auto;
+                    transform: translateX(-50%);
+                }
+
+                #viewer-next { top: 12%; }
+
+                #viewer-previous {
+                    top: auto;
+                    bottom: 12%;
+                }
+            }
+
+            @media (max-width: 349px) {
+                #gallery {
+                    margin: 6px;
+                    grid-template-columns: repeat(auto-fill, 65px);
+                    gap: 3.75px;
+                }
+
+                .sticker-card img { width: 65px; }
+            }
+        </style>
+    </head>
+
+    <body>
+        <main>
+            <header id="header">
+                <img id="my-singing-monsters-logo" src="https://sonomania.forgeheart.org/My-Singing-Monsters/MySingingMonsters_Logo.webp">
+                
+                <fancy-title>
+                    <hr>
+                    <h1>STICKER VIEWER</h1>
+                    <hr>
+                </fancy-title>
+                
+            </header>
+
+            <div id="gallery"></div>
+
+            <div id="shadow-overlay"></div>
+
+            <div id="image-viewer" hidden>
+                <button id="viewer-close" aria-label="Close viewer">×</button>
+                <button id="viewer-previous" aria-label="Previous image">Back</button>
+                <button id="viewer-next" aria-label="Next image">Next</button>
+            </div>
+
+            <div id="les-informations">
+                <button id="info-button">ⓘ</button>
+
+                <div id="info-menu" hidden>
+                    <fancy-title>
+                        <hr>
+                        <h2>Total stickers: 510</h2>
+                        <hr>
+                    </fancy-title>
+                    
+                    <br>
+
+                    <small>To save or open image:</small>
+                    <small>On PC - Right click<br>On phone - Tap and hold</small>
+
+                    <br>
+
+                    <fancy-title>
+                        <hr>
+                        <p>This website is not affiliated with Big Blue Bubble, Inc.</p>
+                        <hr>
+                    </fancy-title>
+                </div>
+            </div>
+
+            <div id="les-options">
+                <button id="options-button">⚙</button>
+
+                <div id="options-menu" hidden>
+                    <label for="cards-per-page">Cards per page</label>
+                    <input type="number" id="cards-per-page" min="1" max="510" value="15">
+                    <button id="apply-options">Apply</button>
+                </div>
+            </div>
+
+            <div id="le-navigateur">
+                <button id="previous-page">Back</button>
+                <input type="number" id="page-setter" min="1" value="1">
+                <button id="next-page">Next</button>
+            </div>
+        </main>
+
+        <script>
+            const total_stickers = 510;
+            const STORAGE_KEY = "msm_cards_per_page";
+            const saved = Number(localStorage.getItem(STORAGE_KEY));
+        
+            let cards_per_page = Number.isInteger(saved) && saved >= 1 && saved <= total_stickers ? saved : 25;
+            let page_index = 1;
+        
+            const gallery = document.getElementById("gallery");
+            const previous_button = document.getElementById("previous-page");
+            const next_button = document.getElementById("next-page");
+            const page_setter = document.getElementById("page-setter");
+        
+            const options_button = document.getElementById("options-button");
+            const options_menu = document.getElementById("options-menu");
+            const cards_per_page_input = document.getElementById("cards-per-page");
+            const apply_options_button = document.getElementById("apply-options");
+        
+            const info_button = document.getElementById("info-button");
+            const info_menu = document.getElementById("info-menu");
+        
+            const image_viewer = document.getElementById("image-viewer");
+            const viewer_close = document.getElementById("viewer-close");
+            const viewer_previous = document.getElementById("viewer-previous");
+            const viewer_next = document.getElementById("viewer-next");
+        
+            let viewer_image = null;
+            let viewer_card = null;
+            let viewer_index = 0;
+            let viewer_animation = null;
+            let viewer_closing = false;
+            let viewer_opening = false;
+            let viewer_navigating = false;
+        
+            const getTotalPages = () => Math.ceil(total_stickers / cards_per_page);
+        
+            function closeAllMenus() {
+                info_menu.hidden = true;
+                options_menu.hidden = true;
+        
+                if (viewer_image) closeImageViewer();
+            }
+        
+            function getViewerBounds(width, height) {
+                const aspect = width / height;
+                const max_width = window.innerWidth * 0.9;
+                const max_height = window.innerHeight * 0.85;
+        
+                let target_width = max_width;
+                let target_height = target_width / aspect;
+        
+                if (target_height > max_height) {
+                    target_height = max_height;
+                    target_width = target_height * aspect;
+                }
+        
+                return {
+                    left: (window.innerWidth - target_width) / 2,
+                    top: (window.innerHeight - target_height) / 2,
+                    width: target_width,
+                    height: target_height
+                };
+            }
+
+            function resizeViewer() {
+                if (!viewer_image || viewer_opening || viewer_closing || viewer_navigating) return;
+
+                const target = getViewerBounds(
+                    viewer_image.naturalWidth || viewer_image.width,
+                    viewer_image.naturalHeight || viewer_image.height
+                );
+
+                viewer_animation?.cancel();
+                viewer_animation = null;
+
+                Object.assign(viewer_image.style, {
+                    left: `${target.left}px`,
+                    top: `${target.top}px`,
+                    width: `${target.width}px`,
+                    height: `${target.height}px`
+                });
+            }
+        
+            function updateViewerButtons() {
+                viewer_previous.disabled = viewer_index <= 1;
+                viewer_next.disabled = viewer_index >= total_stickers;
+            }
+        
+            async function navigateViewer(direction) {
+                if (!viewer_image || viewer_closing || viewer_opening || viewer_navigating) return;
+        
+                const next_index = viewer_index + direction;
+        
+                if (next_index < 1 || next_index > total_stickers) return;
+        
+                viewer_navigating = true;
+        
+                viewer_animation?.cancel();
+                viewer_animation = null;
+        
+                if (viewer_card) {
+                    viewer_card.style.visibility = "";
+                    viewer_card = null;
+                }
+        
+                viewer_index = next_index;
+        
+                const target_page = Math.ceil(viewer_index / cards_per_page);
+        
+                if (target_page !== page_index) {
+                    loadGallery(target_page);
+                }
+        
+                const card_index = viewer_index - ((target_page - 1) * cards_per_page);
+                viewer_card = gallery.children[card_index - 1];
+        
+                if (viewer_card) {
+                    const target_image = viewer_card.querySelector("img");
+                    await target_image.decode().catch(() => {});
+                    viewer_card.style.visibility = "hidden";
+                }
+        
+                viewer_image.src = `cards/${viewer_index}.png`;
+                viewer_image.alt = `Image ${viewer_index}`;
+        
+                await viewer_image.decode().catch(() => {});
+        
+                const target = getViewerBounds(
+                    viewer_image.naturalWidth || viewer_image.width,
+                    viewer_image.naturalHeight || viewer_image.height
+                );
+        
+                Object.assign(viewer_image.style, {
+                    left: `${target.left}px`,
+                    top: `${target.top}px`,
+                    width: `${target.width}px`,
+                    height: `${target.height}px`,
+                    transform: "rotateY(0deg) rotate(0deg)"
+                });
+        
+                updateViewerButtons();
+                viewer_navigating = false;
+            }
+        
+            async function openImageViewer(card, source) {
+                if (viewer_image || viewer_opening) return;
+        
+                info_menu.hidden = true;
+                options_menu.hidden = true;
+        
+                viewer_opening = true;
+                viewer_card = card;
+                viewer_index = Number(source.src.split("/").pop().replace(".png", ""));
+        
+                await source.decode().catch(() => {});
+        
+                const start = source.getBoundingClientRect();
+        
+                viewer_image = document.createElement("img");
+                viewer_image.id = "viewer-image";
+                viewer_image.src = source.currentSrc || source.src;
+                viewer_image.alt = source.alt;
+                viewer_image.draggable = true;
+        
+                await viewer_image.decode().catch(() => {});
+        
+                viewer_card.style.visibility = "hidden";
+        
+                Object.assign(viewer_image.style, {
+                    left: `${start.left}px`,
+                    top: `${start.top}px`,
+                    width: `${start.width}px`,
+                    height: `${start.height}px`
+                });
+        
+                image_viewer.appendChild(viewer_image);
+                image_viewer.hidden = false;
+        
+                const target = getViewerBounds(viewer_image.naturalWidth || start.width, viewer_image.naturalHeight || start.height);
+        
+                viewer_animation = viewer_image.animate([
+                    {
+                        left: `${start.left}px`,
+                        top: `${start.top}px`,
+                        width: `${start.width}px`,
+                        height: `${start.height}px`,
+                        transform: "rotateY(0deg) rotate(0deg)"
+                    },
+                    {
+                        left: `${start.left}px`,
+                        top: `${start.top}px`,
+                        width: `${start.width}px`,
+                        height: `${start.height}px`,
+                        transform: "rotateY(360deg) rotate(-360deg)",
+                        offset: 0.7
+                    },
+                    {
+                        left: `${target.left}px`,
+                        top: `${target.top}px`,
+                        width: `${target.width}px`,
+                        height: `${target.height}px`,
+                        transform: "rotate3d(3, 0, 1, -12deg)"
+                    }
+                ], {
+                    duration: 1000,
+                    easing: "ease",
+                    fill: "forwards"
+                });
+        
+                updateViewerButtons();
+                viewer_opening = false;
+            }
+        
+            async function closeImageViewer() {
+                if (!viewer_image || viewer_closing || viewer_navigating) return;
+        
+                viewer_closing = true;
+        
+                const target_image = viewer_card.querySelector("img");
+                await target_image.decode().catch(() => {});
+        
+                const target = viewer_card.getBoundingClientRect();
+        
+                const style = getComputedStyle(viewer_image);
+                const current = {
+                    left: style.left,
+                    top: style.top,
+                    width: style.width,
+                    height: style.height,
+                    transform: style.transform
+                };
+        
+                viewer_animation?.cancel();
+        
+                Object.assign(viewer_image.style, current);
+        
+                viewer_animation = viewer_image.animate([
+                    {
+                        left: current.left,
+                        top: current.top,
+                        width: current.width,
+                        height: current.height,
+                        transform: current.transform
+                    },
+                    {
+                        left: `${target.left}px`,
+                        top: `${target.top}px`,
+                        width: `${target.width}px`,
+                        height: `${target.height}px`,
+                        transform: "rotateY(0deg) rotate(0deg)"
+                    }
+                ], {
+                    duration: 650,
+                    easing: "ease-in-out",
+                    fill: "forwards"
+                });
+        
+                try {
+                    await viewer_animation.finished;
+                } catch (error) {
+                    return;
+                }
+        
+                viewer_animation.cancel();
+                viewer_image.remove();
+        
+                viewer_image = null;
+                viewer_animation = null;
+        
+                viewer_card.style.visibility = "";
+                viewer_card = null;
+        
+                viewer_index = 0;
+                image_viewer.hidden = true;
+                viewer_closing = false;
+            }
+        
+            function loadGallery(page) {
+                gallery.replaceChildren();
+        
+                for (let i = (page - 1) * cards_per_page + 1; i <= Math.min(page * cards_per_page, total_stickers); i++) {
+                    const card = document.createElement("div");
+                    const img = document.createElement("img");
+        
+                    card.className = "sticker-card";
+        
+                    img.src = `cards/${i}.png`;
+                    img.alt = `Image ${i}`;
+                    img.loading = "lazy";
+        
+                    card.append(img);
+                    card.addEventListener("click", () => openImageViewer(card, img));
+        
+                    gallery.append(card);
+                }
+        
+                page_index = page;
+                page_setter.value = page;
+                page_setter.max = getTotalPages();
+        
+                previous_button.disabled = page === 1;
+                next_button.disabled = page === getTotalPages();
+            }
+        
+            function changePage(page) {
+                if (viewer_image || viewer_opening || !Number.isInteger(page)) {
+                    page_setter.value = page_index;
+                    return;
+                }
+        
+                loadGallery(Math.max(1, Math.min(page, getTotalPages())));
+            }
+        
+            function toggleMenu(menu) {
+                const should_open = menu.hidden;
+        
+                info_menu.hidden = true;
+                options_menu.hidden = true;
+        
+                if (viewer_image) closeImageViewer();
+        
+                menu.hidden = !should_open;
+            }
+        
+            previous_button.addEventListener("click", () => changePage(page_index - 1));
+            next_button.addEventListener("click", () => changePage(page_index + 1));
+        
+            viewer_previous.addEventListener("click", () => navigateViewer(-1));
+            viewer_next.addEventListener("click", () => navigateViewer(1));
+        
+            page_setter.addEventListener("change", () => changePage(Number(page_setter.value)));
+        
+            page_setter.addEventListener("keydown", event => {
+                if (event.key !== "Enter") return;
+        
                 changePage(Number(page_setter.value));
                 page_setter.blur();
-            }
-        });
+            });
+        
+            options_button.addEventListener("click", () => toggleMenu(options_menu));
+            info_button.addEventListener("click", () => toggleMenu(info_menu));
+        
+            apply_options_button.addEventListener("click", () => {
+                const value = Number(cards_per_page_input.value);
+        
+                if (!Number.isInteger(value) || value < 1 || value > total_stickers) {
+                    cards_per_page_input.value = cards_per_page;
+                    return;
+                }
+        
+                cards_per_page = value;
+                localStorage.setItem(STORAGE_KEY, value);
+        
+                options_menu.hidden = true;
+                changePage(1);
+            });
+        
+            cards_per_page_input.addEventListener("keydown", event => {
+                if (event.key !== "Enter") return;
+        
+                event.preventDefault();
+                apply_options_button.click();
+            });
+        
+            window.addEventListener("resize", resizeViewer);
 
-        options_button.addEventListener("click", () => options_menu.hidden = !options_menu.hidden);
-        info_button.addEventListener("click", () => info_menu.hidden = !info_menu.hidden);
-
-        apply_options_button.addEventListener("click", () => {
-            const value = Number(cards_per_page_input.value);
-
-            if (!Number.isInteger(value) || value < 1 || value > total_stickers) {
-                return cards_per_page_input.value = cards_per_page;
-            }
-
-            cards_per_page = value;
-            localStorage.setItem(STORAGE_KEY, value);
-            options_menu.hidden = true;
-            changePage(1);
-        });
-
-        cards_per_page_input.value = cards_per_page;
-        loadGallery(page_index);
-    </script>
-</body>
-
+            viewer_close.addEventListener("click", closeImageViewer);
+            
+            image_viewer.addEventListener("click", event => {
+                if (event.target === image_viewer) closeImageViewer();
+            });
+        
+            document.addEventListener("keydown", event => {
+                if (viewer_image && !viewer_closing) {
+                    if (event.key === "ArrowLeft") {
+                        event.preventDefault();
+                        navigateViewer(-1);
+                    }
+        
+                    if (event.key === "ArrowRight") {
+                        event.preventDefault();
+                        navigateViewer(1);
+                    }
+                }
+        
+                if (event.key === "Escape") closeAllMenus();
+            });
+        
+            cards_per_page_input.value = cards_per_page;
+            loadGallery(page_index);
+        </script>
+    </body>
 </html>
