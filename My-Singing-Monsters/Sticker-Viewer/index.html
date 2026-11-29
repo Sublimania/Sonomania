@@ -1,13 +1,21 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
     <title>MSM Sticker Viewer</title>
+    <link rel="stylesheet" href="https://sonomania.forgeheart.org/My-Singing-Monsters/fonts/%40font-face.css">
 
     <style>
+        * { text-align: center; }
+
+        h1, h2, h3, h4, h5, h6, label { font-family: "CooperFiveOpti"; }
+        p, button, input, span { font-family: "OpenDyslexic"; }
+
+        body { margin: 0; min-height: 100dvh; }
+
         main {
             grid-area: main;
             min-width: 0;
@@ -19,129 +27,223 @@
             align-items: flex-start;
         }
 
-        @media screen and (width > 500px) {
-            #gallery {
-                margin: 24px;
-                display: grid;
-                grid-template-columns: repeat(auto-fill, 196px);
-                gap: 15px;
-                justify-content: center;
-                width: 90%;
-                max-width: 1920px;
-            }
-
-            img {
-                mask-image: url("cards/shape.png");
-                mask-size: cover;
-                mask-position: center;
-                mask-repeat: no-repeat;
-                aspect-ratio: 196/256;
-                width: 196px;
-                object-fit: cover;
-            }
+        #gallery {
+            display: grid;
+            justify-content: center;
+            width: 90%;
+            max-width: 1920px;
+            margin: 24px;
+            grid-template-columns: repeat(auto-fill, 196px);
+            gap: 15px;
         }
 
-        @media screen and (width < 500px) {
-            #gallery {
-                margin: 12px;
-                display: grid;
-                grid-template-columns: repeat(auto-fill, 98px);
-                gap: 7.5px;
-                justify-content: center;
-                width: 90%;
-                max-width: 1920px;
-            }
-
-            img {
-                mask-image: url("cards/shape.png");
-                mask-size: cover;
-                mask-position: center;
-                mask-repeat: no-repeat;
-                aspect-ratio: 196/256;
-                width: 98px;
-                object-fit: cover;
-            }
+        img {
+            width: 196px;
+            aspect-ratio: 196 / 256;
+            object-fit: cover;
+            mask: url("cards/shape.png") center / cover no-repeat;
         }
 
-        @media screen and (width < 350px) {
-            #gallery {
-                margin: 6px;
-                display: grid;
-                grid-template-columns: repeat(auto-fill, 65px);
-                gap: 3.75px;
-                justify-content: center;
-                width: 90%;
-                max-width: 1920px;
-            }
-
-            img {
-                mask-image: url("cards/shape.png");
-                mask-size: cover;
-                mask-position: center;
-                mask-repeat: no-repeat;
-                aspect-ratio: 196/256;
-                width: 65px;
-                object-fit: cover;
-            }
+        @media (max-width: 500px) {
+            #gallery { margin: 12px; grid-template-columns: repeat(auto-fill, 98px); gap: 7.5px; }
+            img { width: 98px; }
         }
 
-        div.sticker-card {
-            filter: drop-shadow(0px 0px 4px black);
+        @media (max-width: 349px) {
+            #gallery { margin: 6px; grid-template-columns: repeat(auto-fill, 65px); gap: 3.75px; }
+            img { width: 65px; }
+        }
+
+        .sticker-card {
+            filter: drop-shadow(0 0 4px black);
             transition: 0.15s;
             z-index: 99;
+            cursor: pointer;
         }
 
-        div.sticker-card:hover {
+        .sticker-card:hover {
             transform: translateY(-12px) scale(1.11) rotate3d(3, 0, 1, -12deg);
-            filter: drop-shadow(0px 0px 8px rgba(0, 0, 0, 0.75));
+            filter: drop-shadow(0 0 8px rgba(0, 0, 0, 0.75));
             z-index: 999;
         }
 
-        body {
-            margin: 0;
-            min-height: 100dvh;
+        .sticker-card.animate {
+            animation: flip 1s ease;
+        }
+
+        @keyframes flip {
+            0% { transform: rotateY(0deg) rotate(0deg); }
+            70% { transform: rotateY(360deg) rotate(-360deg); }
+            100% { transform: translateY(-12px) scale(1.11) rotate3d(3, 0, 1, -12deg); }
         }
 
         #shadow-overlay {
             position: fixed;
-            top: 0;
-            left: 0;
+            inset: 0;
+            width: 100%;
             height: 100dvh;
-            width: 100dvw;
             box-shadow: inset 0 0 9px black, 0 0 4.5px black;
+            pointer-events: none;
         }
+
+        #le-navigateur {
+            position: fixed;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            min-height: 80px;
+            box-sizing: border-box;
+            padding: 25px;
+            background: linear-gradient(to bottom, transparent, black);
+            z-index: 999;
+        }
+
+        #page-setter { width: 55px; }
+
+        #les-options { position: fixed; top: 0; right: 0; z-index: 999; }
+
+        #options-menu {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px;
+            background: rgba(82, 187, 235, 0.85);
+            color: white;
+            border-radius: 5px;
+            border: 2px solid white;
+            box-shadow: inset 0 0 3px white;
+        }
+
+        #options-menu[hidden] { display: none; }
+
+        button, input {
+            width: fit-content;
+            padding: 6px;
+            font-size: 24px;
+            color: white;
+            cursor: pointer;
+            background: rgba(41, 173, 227, 0.425);
+            border: 2px solid white;
+            border-left-style: ridge;
+            border-right-style: groove;
+            border-radius: 100%;
+        }
+
+        #options-button {
+            font-size: 64px;
+            background: none;
+            border: none;
+            color: black;
+            text-shadow: -1px -1px white, 1px 1px white, 1px -1px white, -1px 1px white;
+        }
+
+        input[type="number"] { appearance: textfield; }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button { appearance: none; }
     </style>
 </head>
 
 <body>
     <main>
         <div id="shadow-overlay"></div>
-        <div id="gallery">
+        <div id="gallery"></div>
+
+        <div id="les-options">
+            <button id="options-button">⚙</button>
+            <div id="options-menu" hidden>
+                <label for="cards-per-page">Cards per page</label>
+                <input type="number" id="cards-per-page" min="1" max="510" value="15">
+                <button id="apply-options">Apply</button>
+            </div>
+        </div>
+
+        <div id="le-navigateur">
+            <button id="previous-page">Back</button>
+            <input type="number" id="page-setter" min="1" value="1">
+            <button id="next-page">Next</button>
         </div>
     </main>
 
     <script>
-        const gallery = document.getElementById("gallery");
-        var total = 510
+        const gallery = document.getElementById("gallery"), total_stickers = 510, STORAGE_KEY = "msm_cards_per_page";
+        const saved = Number(localStorage.getItem(STORAGE_KEY));
+        let cards_per_page = Number.isInteger(saved) && saved >= 1 && saved <= total_stickers ? saved : 15, page_index = 1;
 
-        for (let i = 1; i <= total; i++) {
-            const div = document.createElement("div");
-            div.classList = "sticker-card";
+        const previous_button = document.getElementById("previous-page"), next_button = document.getElementById("next-page");
+        const page_setter = document.getElementById("page-setter"), options_button = document.getElementById("options-button");
+        const options_menu = document.getElementById("options-menu"), cards_per_page_input = document.getElementById("cards-per-page");
+        const apply_options_button = document.getElementById("apply-options");
 
-            const a = document.createElement("a");
-            a.href = `cards/${i}.png`;
-            a.target = "_blank"
+        const getTotalPages = () => Math.ceil(total_stickers / cards_per_page);
 
-            const img = document.createElement("img");
-            img.src = `cards/${i}.png`;
-            img.alt = `Sticker/Card ${i} of ${total}`;
+        function loadGallery(page) {
+            gallery.replaceChildren();
 
-            gallery.appendChild(div);
-            div.appendChild(a)
-            a.appendChild(img);
+            for (let i = (page - 1) * cards_per_page + 1; i <= Math.min(page * cards_per_page, total_stickers); i++) {
+                const div = document.createElement("div"), img = document.createElement("img");
+                div.className = "sticker-card";
+                img.src = `cards/${i}.png`;
+                img.alt = `Image ${i}`;
+                img.loading = "lazy";
+                div.appendChild(img);
+                div.addEventListener("click", () => {
+                    if (div.classList.contains("animate")) return;
+                    div.classList.add("animate");
+                });
+                div.addEventListener("animationend", () => div.classList.remove("animate"));
+                gallery.appendChild(div);
+            }
+
+            page_index = page;
+            page_setter.value = page;
+            page_setter.max = getTotalPages();
+            previous_button.disabled = page === 1;
+            next_button.disabled = page === getTotalPages();
         }
+
+        function changePage(page) {
+            if (!Number.isInteger(page)) return page_setter.value = page_index;
+            loadGallery(Math.max(1, Math.min(page, getTotalPages())));
+        }
+
+        previous_button.addEventListener("click", () => changePage(page_index - 1));
+        next_button.addEventListener("click", () => changePage(page_index + 1));
+        page_setter.addEventListener("change", () => changePage(Number(page_setter.value)));
+
+        page_setter.addEventListener("keydown", event => {
+            if (event.key === "Enter") {
+                changePage(Number(page_setter.value));
+                page_setter.blur();
+            }
+        });
+
+        options_button.addEventListener("click", () => options_menu.hidden = !options_menu.hidden);
+
+        apply_options_button.addEventListener("click", () => {
+            const value = Number(cards_per_page_input.value);
+
+            if (!Number.isInteger(value) || value < 1 || value > total_stickers) {
+                return cards_per_page_input.value = cards_per_page;
+            }
+
+            cards_per_page = value;
+            localStorage.setItem(STORAGE_KEY, value);
+            options_menu.hidden = true;
+            changePage(1);
+        });
+
+        cards_per_page_input.value = cards_per_page;
+        loadGallery(page_index);
     </script>
-    <script async data-id="101511396" src="//static.getclicky.com/js"></script>
 </body>
 
 </html>
