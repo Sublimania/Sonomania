@@ -1,0 +1,20 @@
+@font-face {
+    font-family: "CooperFiveOpti";
+    src: url("fonts/CooperFiveOpti-Black.otf") format("opentype");
+    font-weight: 900;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: "OpenDyslexic";
+    src: url("fonts/OpenDyslexic-Bold.otf") format("opentype");
+    font-weight: 700;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: "WallowhMk";
+    src: url("fonts/WallowhMkBold.ttf") format("truetype");
+    font-weight: 700;
+    font-style: normal;
+}
