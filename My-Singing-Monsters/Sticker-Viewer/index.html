@@ -8,7 +8,7 @@
         <link rel="stylesheet" href="https://sonomania.forgeheart.org/My-Singing-Monsters/fonts/@font-face.css">
 
         <style>
-            * { text-align: center; }
+            * { text-align: center;}
 
             html {
                 scrollbar-color: var(#167ba9) rgba(0, 0, 0, 0.3);
@@ -27,14 +27,20 @@
                 }
             }
 
-            h1, h2, h3, h4, h5, h6, label { font-family: "CooperFiveOpti"; }
+            h1, h2, h3, h4, h5, h6, label { 
+                font-family: "CooperFiveOpti"; 
+                text-shadow: 0px 0px 2px black, 0px 0px 4px black
+            }
 
-            p, button, input, span { font-family: "OpenDyslexic"; }
+            p, button, input, span { 
+                font-family: "OpenDyslexic"; 
+                text-shadow: 0px 0px 2px black, 0px 0px 4px black
+            }
 
             small { 
                 font-size: 16px;
                 font-family: "WallowHmk"; 
-                text-shadow: 0px 0px 1px black, 0px 0px 2px black, 0px 0px 6px black;
+                text-shadow: 0px 0px 1px black, 0px 0px 2px black, 0px 0px 4px black, 0px 0px 6px black;
             }
 
             button, input {
@@ -105,12 +111,14 @@
                 background: linear-gradient(to right, transparent, rgb(255, 255, 255, .5) 50%, transparent);
                 margin: 0;
                 color: black;
+                
+            }
+
+            fancy-title h1, fancy-title h2, fancy-title h3, fancy-title h4, fancy-title h5, fancy-title h6, fancy-title p {
                 text-shadow: -1px -1px 3px white, 1px 1px 3px white;
             }
 
-            fancy-title small {
-                text-shadow: 0px 0px 3px white;
-            }
+            fancy-title small { text-shadow: 0px 0px 3px white; }
 
             hr {
                 width: 90dvw;
