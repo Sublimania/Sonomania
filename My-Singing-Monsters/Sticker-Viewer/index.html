@@ -707,9 +707,13 @@
                     card.className = "sticker-card";
         
                     img.src = `cards/${i}.png`;
-                    img.alt = `Image ${i}`;
+                    img.alt = `Sticker ${i}`;
                     img.loading = "lazy";
-        
+                    
+                    img.addEventListener("error", () => {
+                        console.error(`File "cards/${i}.png" not found.`);
+                    });
+
                     card.append(img);
                     card.addEventListener("click", () => openImageViewer(card, img));
         
